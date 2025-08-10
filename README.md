@@ -1,82 +1,159 @@
-# JavaMifi Frontend
+# Javamifi x Garuda Frontend
 
-A modern web application built with Vue 3, TypeScript, and Vite.
+A Vue 3 application with multiple environment support for local, development, and production.
 
-## Tech Stack
+## Environment Setup
 
-- **Framework**: Vue 3.5.13
-- **Language**: TypeScript
-- **Build Tool**: Vite 6.3.5
-- **State Management**: Pinia 3.0.3
-- **Routing**: Vue Router 4.5.1
-- **HTTP Client**: Axios 1.9.0
-- **UI Components**:
-  - Tailwind CSS 3.4.17
-  - Font Awesome 6.7.2
-- **Additional Libraries**:
-  - Keen Slider 6.8.6
-  - Moment.js 2.30.1
-  - Vite PWA Plugin 1.0.0
+This project supports multiple environments:
 
-## Prerequisites
+- **Local** (`local`) - For local development
+- **Development** (`development`) - For development server
+- **Production** (`production`) - For production builds
 
-- Node.js (Latest LTS version recommended)
-- npm or yarn
+### Environment Files
 
-## Installation
+Copy the example files and configure them for your environment:
 
-1. Clone the repository
-2. Install dependencies:
+```bash
+# For local development
+cp env.local.example .env.local
+
+# For development server
+cp env.development.example .env.development
+
+# For production
+cp env.production.example .env.production
+```
+
+### Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `VITE_NODE_ENV` | Environment name | `local` |
+| `VITE_API_BASE_URL` | Backend API URL | `http://localhost:3000` |
+| `VITE_APP_TITLE` | Application title | `Javamifi x Garuda` |
+| `VITE_APP_VERSION` | Application version | `1.0.0` |
+| `VITE_DEBUG_MODE` | Enable debug logging | `true` |
+
+## Development
+
+### Install Dependencies
+
 ```bash
 npm install
 ```
 
-## Development
-
-To start the development server:
+### Run Development Server
 
 ```bash
+# Default (development mode)
 npm run dev
+
+# Local environment
+npm run dev:local
+
+# Development environment
+npm run dev:development
 ```
 
-## Building for Production
-
-To build the project for production:
+### Build for Production
 
 ```bash
-npm run build
+# Production build
+npm run build:production
+
+# Development build
+npm run build:development
+
+# Local build
+npm run build:local
 ```
 
-To preview the production build:
+### Preview Build
 
 ```bash
-npm run preview
+# Preview production build
+npm run preview:production
+
+# Preview development build
+npm run preview:development
+
+# Preview local build
+npm run preview:local
 ```
 
 ## Project Structure
 
-- `src/` - Source files
-  - `components/` - Vue components
-  - `pages/` - Page components
-  - `assets/` - Static assets
-  - `model/` - TypeScript interfaces and types
+```
+src/
+├── components/          # Vue components
+├── composables/         # Vue composables
+│   └── useEnvironment.ts # Environment utilities
+├── pages/              # Page components
+├── router/             # Vue Router configuration
+├── store/              # Pinia stores
+├── assets/             # Static assets
+├── api.ts              # API configuration
+└── main.ts             # Application entry point
+```
 
-## Features
+## Environment-Specific Features
 
-- Modern Vue 3 Composition API with `<script setup>`
-- TypeScript support
-- Responsive design with Tailwind CSS
-- Font Awesome icons integration
-- PWA support
-- Slider functionality with Keen Slider
-- Date handling with Moment.js
-- HTTP requests with Axios
-- State management with Pinia
+### Debug Mode
+When `VITE_DEBUG_MODE=true`, the application will:
+- Show environment badge in the top-right corner
+- Display environment information in the footer
+- Log API requests and responses
+- Show detailed error messages
 
-## Author
+### Environment Badge
+In non-production environments, a yellow badge shows the current environment in the top-right corner.
 
-Fajar RH
+### API Configuration
+The API base URL is automatically configured based on the environment:
+- **Local**: `http://localhost:3000`
+- **Development**: `https://dev-api.javamifi.com`
+- **Production**: `https://api.javamifi.com`
 
-## License
+## Using Environment Variables in Components
 
-Private - All rights reserved
+```vue
+<script setup lang="ts">
+import { useEnvironment } from '@/composables/useEnvironment'
+
+const { config, isLocal, isDevelopment, isProduction, log } = useEnvironment()
+
+// Access environment variables
+console.log(config.value.apiBaseUrl)
+
+// Conditional rendering based on environment
+if (isLocal.value) {
+  log('Running in local mode')
+}
+</script>
+```
+
+## Build Optimization
+
+The build process includes:
+- **Code splitting**: Vendor and utility libraries are split into separate chunks
+- **Source maps**: Enabled in debug mode for better debugging
+- **PWA support**: Progressive Web App configuration
+- **Environment-specific builds**: Different configurations for each environment
+
+## Troubleshooting
+
+### Environment Variables Not Loading
+1. Make sure the `.env` file exists in the project root
+2. Verify the file name matches the mode (e.g., `.env.local` for local mode)
+3. Check that variables are prefixed with `VITE_`
+
+### API Connection Issues
+1. Verify the `VITE_API_BASE_URL` is correct for your environment
+2. Check that the backend server is running
+3. Review browser console for CORS errors
+
+### Build Errors
+1. Run `npm run install` to ensure all dependencies are installed
+2. Check TypeScript errors with `npm run build`
+3. Verify environment files are properly configured
